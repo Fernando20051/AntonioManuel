@@ -65,7 +65,7 @@ if (formLogin) {
         auth.signInWithEmailAndPassword(email, senha)
             .then((userCredential) => {
                 const user = userCredential.user;
-                mostrarBarra('sucesso', 'Login efetuado! A redirecionar...');
+                mostrarBarra('sucesso', 'Login ecfetuado! A redirecionar...');
 
                 // === O SEGREDO DO REDIRECIONAMENTO INTELIGENTE ===
                 // Se o e-mail for o teu (Admin), vai para o admin.html
@@ -81,7 +81,7 @@ if (formLogin) {
                 }
             })
             .catch((erro) => {
-                mostrarBarra('erro', 'E-mail ou senha incorretos.');
+                mostrarBarra('erro', 'E-mail ou senha incorrectos.');
             });
     });
 }

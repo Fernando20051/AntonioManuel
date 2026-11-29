@@ -25,7 +25,7 @@ function mostrarBarra(estado, mensagem) {
     if (estado === 'sucesso' || estado === 'erro') {
         setTimeout(() => {
             barra.classList.remove('ativa');
-        }, 3000); // A barra esconde-se após 3 segundos
+        }, 3400); // A barra esconde-se após 3 segundos
     }
 }
 
@@ -235,33 +235,61 @@ document.getElementById('form-editar-pedido').addEventListener('submit', functio
 document.getElementById('form-definicoes').addEventListener('submit', function(e) {
     e.preventDefault();
     const user = auth.currentUser;
+    
     const novoEmail = document.getElementById('def-email').value;
     const senhaAtual = document.getElementById('def-senha-atual').value;
     const novaSenha = document.getElementById('def-nova-senha').value;
+    const confirmeSenha = document.getElementById('def-confirmar-senha').value;
     
+    // 1. Validação da senha atual
     if (senhaAtual === '') {
-        mostrarBarra('erro', 'Digita a senha actual para guardar.');
+        mostrarBarra('erro', 'Tens de digitar a senha actual para confirmar.');
         return;
     }
 
-    mostrarBarra('carregando', 'A guardar as alterações...');
+    // 2. Validação da nova senha
+    if (novaSenha !== '' && novaSenha !== confirmeSenha) {
+        mostrarBarra('erro', 'A nova senha e a confirmação não coincidem.');
+        return;
+    }
 
+    mostrarBarra('carregando', 'A guardar as tuas alterações...');
+
+    // 3. Autenticar o utilizador com a senha atual
     const credencial = firebase.auth.EmailAuthProvider.credential(user.email, senhaAtual);
+    
     user.reauthenticateWithCredential(credencial).then(() => {
-        if (novoEmail !== '' && novoEmail !== user.email) {
-            user.updateEmail(novoEmail).then(() => db.collection("clientes").doc(user.uid).update({email: novoEmail}));
-        }
-        if (novaSenha !== '') { user.updatePassword(novaSenha); }
         
-        mostrarBarra('sucesso', 'Definições guardadas!');
+        let promessas = [];
+
+        // 4. Se o e-mail foi alterado
+        if (novoEmail !== '' && novoEmail !== user.email) {
+            promessas.push(
+                user.updateEmail(novoEmail).then(() => {
+                    return db.collection("clientes").doc(user.uid).update({ email: novoEmail });
+                })
+            );
+        }
+        
+        // 5. Se a senha foi alterada
+        if (novaSenha !== '') {
+            promessas.push(user.updatePassword(novaSenha));
+        }
+
+        return Promise.all(promessas);
+
+    }).then(() => {
+        mostrarBarra('sucesso', 'Dados actualizados com sucesso!');
         setTimeout(() => {
-            esconderBarra();
+            document.getElementById('barra-progresso').classList.remove('ativa');
             fecharModal('modal-definicoes');
-        }, 2000);
+            window.location.reload();
+        }, 2200);
+        
     }).catch((erro) => {
-        console.error(erro);
-        mostrarBarra('erro', 'Senha actual incorrecta.');
-        esconderBarra();
+   
+            mostrarBarra('erro', erro.message);
+      
     });
 });
 
