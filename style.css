@@ -16,7 +16,7 @@ body {
   line-height: 1.6;
   font-size: 1rem;
 }
-
+  
 .container { width: 100%; margin: 0px; padding: 10px 20px; }
 .w-100 { width: 100%; }
 
@@ -914,4 +914,80 @@ img[alt="Mulher a programar"]{
   border: 3px solid #d4af37; /* Borda dourada */
   object-fit: cover;
   box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+}
+/* --- BANNER DE INSTALAÇÃO (ESTILO NOTIFICAÇÃO) --- */
+#banner-instalar {
+    position: fixed;
+    top: 0; /* Começa no topo */
+    left: 0;
+    width: 100%;
+    background: #ffffff;
+    box-shadow: 0 5px 20px rgba(0,0,0,0.25);
+    z-index: 999999; /* Fica acima do header e de qualquer modal */
+    padding: 15px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    box-sizing: border-box;
+    border-bottom: 2px solid var(--azul-vivo);
+    
+    /* Efeito de notificação: começa escondido em cima */
+    transform: translateY(-150%); 
+    transition: transform 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+/* Classe que o JS adiciona para deslizar a notificação */
+#banner-instalar.ativo {
+    transform: translateY(0);
+}
+
+#banner-instalar .banner-info {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+
+#banner-instalar .banner-info img {
+    width: 45px;
+    height: 45px;
+    border-radius: 10px;
+    border: 2px solid var(--dourado);
+}
+
+#banner-instalar .banner-info h4 {
+    margin: 0;
+    color: var(--azul-escuro);
+    font-size: 1rem;
+}
+
+#banner-instalar .banner-info p {
+    margin: 0;
+    color: #64748b;
+    font-size: 0.8rem;
+}
+
+#banner-instalar .banner-acoes {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+#banner-instalar #btn-banner-instalar {
+    background: var(--azul-vivo);
+    color: white;
+    border: none;
+    padding: 8px 16px;
+    border-radius: 20px;
+    font-weight: bold;
+    font-size: 0.9rem;
+    cursor: pointer;
+}
+
+#banner-instalar #btn-fechar-banner {
+    background: none;
+    border: none;
+    font-size: 1.5rem;
+    color: #64748b;
+    cursor: pointer;
+    padding: 0 5px;
 }

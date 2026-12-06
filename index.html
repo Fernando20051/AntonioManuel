@@ -3,18 +3,29 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>António Manuel | Serviços e Segurança Digital</title>
-  <link rel="stylesheet" href="style.css">
+  <title>António Manuel| Serviços e Segurança Digital</title>
+ <link rel="stylesheet" href="style.css?v=2">
 <link rel="shortcut icon" href="https://ui-avatars.com/api/?name=AM&background=1a365d&color=ffffff&size=50" type="image/x-icon" />
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#1a365d">
 </head>
-<body>
 
+<body>
+<!-- BANNER DE INSTALAÇÃO -->
+<div id="banner-instalar">
+    <div class="banner-info">
+        <img src="https://ui-avatars.com/api/?name=AM&background=1a365d&color=d4af37&size=100" alt="App AM">
+     <div>
+      <h4>António Manuel</h4>
+<p>Instala a  App AM para acesso rápido.</p>
+        </div>
+    </div>
+    <div class="banner-acoes">
+  <button id="btn-banner-instalar">Instalar</button>
+        <button id="btn-fechar-banner">×</button>
+    </div>
+</div>	
   <header class="header">
-<button id="btn-instalar-app" style="display: none; background: var(--dourado); color: var(--azul-escuro); border: none; padding: 8px 15px; border-radius: 6px; font-weight: bold; cursor: pointer;">
-    Instalar App AM-Serviços
-</button>
     <div class="container header-inner">
       <a href="#" class="logo">
         <img src="img/logo-am.png" alt="AM" class="logo-img" onerror="this.src='https://ui-avatars.com/api/?name=AM&background=1a365d&color=ffffff&size=50'">
@@ -729,29 +740,45 @@
 
 <script>
     let deferredPrompt;
-    const btnInstalar = document.getElementById('btn-instalar-app');
+    const banner = document.getElementById('banner-instalar');
+    const btnInstalar = document.getElementById('btn-banner-instalar');
+    const btnFechar = document.getElementById('btn-fechar-banner');
 
+    // 1. Quando o Chrome diz que pode instalar, mostramos o banner
     window.addEventListener('beforeinstallprompt', (e) => {
         e.preventDefault();
         deferredPrompt = e;
-        if(btnInstalar) btnInstalar.style.display = 'block'; // O botão só aparece se o Chrome permitir
+        
+        // Desliza o banner para baixo após 1 segundo
+        setTimeout(() => {
+            if(banner) banner.classList.add('ativo');
+        }, 1000);
+
+        // Fecha sozinho após 30 segundos (30000 ms)
+        setTimeout(() => {
+            if (banner && banner.classList.contains('ativo')) {
+                banner.classList.remove('ativo'); // Desliza para cima
+            }
+        }, 30000); 
     });
 
- if (btnInstalar) {
-   btnInstalar.addEventListener('click', async () => {
-  if (deferredPrompt) {
-    deferredPrompt.prompt();
+    // 2. Se clicar em Instalar
+    if (btnInstalar) {
+        btnInstalar.addEventListener('click', async () => {
+   if (deferredPrompt) {
+                deferredPrompt.prompt(); // Abre a janela do Chrome
    const { outcome } = await deferredPrompt.userChoice;
-    if (outcome === 'accepted') {
- console.log('App instalada!');
-}
- deferredPrompt = null;
- btnInstalar.style.display = 'none';
- } else {
-    alert("Usa os 3 pontinhos do Chrome e escolhe 'Adicionar ao ecrã inicial'.");
-      }
+  deferredPrompt = null;
+     banner.classList.remove('ativo');
+     }
    });
  }
+
+  if (btnFechar) {
+        btnFechar.addEventListener('click', () => {
+            banner.classList.remove('ativo'); // Desliza para cima
+        });
+    }
 </script>
 
 </body>
