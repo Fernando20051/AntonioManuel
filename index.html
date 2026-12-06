@@ -704,21 +704,70 @@
   };
   firebase.initializeApp(firebaseConfig);
 
-  function solicitarServico() {
-    const user = firebase.auth().currentUser;
-    if (user) {
-      window.location.href = "painel.html";
+ function solicitarServico() {
+ const user = firebase.auth().currentUser;
+ if (user) {
+    window.location.href = "painel.html";
     } else {
       window.location.href = "login.html";
     }
   }
 </script>
- <script>
-  if ('serviceWorker' in navigator) {
-    window.addEventListener('load', () => {
-      navigator.serviceWorker.register('/AntonioManuel/service-worker.js');
+  <!-- 1. O Botão de Instalar -->
+  <button id="installBtn" style="display:none; position:fixed; bottom:80px; left:50%; transform:translateX(-50%); z-index:99999; background:#1a365d; color:#d4af37; padding:15px 30px; border: 2px solid #d4af37; border-radius: 50px; font-weight:bold; font-size: 1.1rem; box-shadow: 0 4px 15px rgba(0,0,0,0.3); cursor: pointer;">
+    Instalar App AM
+  </button>
+
+  <!-- 3. Script do Service Worker (que já fizemos) -->
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('/AntonioManuel/service-worker.js')
+          .then(reg => console.log('SW registado!', reg))
+          .catch(err => console.log('Erro no SW:', err));
+      });
+    }
+  </script>
+
+  <!-- 4. NOVO: Script do Botão de Instalação -->
+  <script>
+    let deferredPrompt;
+    const installBtn = document.getElementById('installBtn');
+
+    window.addEventListener('beforeinstallprompt', (e) => {
+      // Impede o Chrome de mostrar a barra automática
+      e.preventDefault();
+      // Guarda o evento para podermos chamar depois
+      deferredPrompt = e;
+      // Mostra o nosso botão
+      installBtn.style.display = 'block';
     });
-  }
-</script>
+
+    installBtn.addEventListener('click', async () => {
+      if (deferredPrompt) {
+        // Mostra a janela de instalação nativa
+        deferredPrompt.prompt();
+        
+        // Espera pela resposta do utilizador
+        const { outcome } = await deferredPrompt.userChoice;
+        console.log(`Utilizador escolheu: ${outcome}`);
+        
+        // Limpa o evento
+        deferredPrompt = null;
+        
+        // Esconde o botão (para não estar sempre a aparecer)
+        installBtn.style.display = 'none';
+      }
+    });
+
+    // Se a app já estiver instalada, esconde o botão
+    window.addEventListener('appinstalled', () => {
+      installBtn.style.display = 'none';
+      console.log('App instalada com sucesso!');
+    });
+  </script>
+
+</body>
+</html>
 </body>
 </html>
