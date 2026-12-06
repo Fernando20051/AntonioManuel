@@ -6,6 +6,8 @@
   <title>António Manuel | Serviços e Segurança Digital</title>
   <link rel="stylesheet" href="style.css">
 <link rel="shortcut icon" href="https://ui-avatars.com/api/?name=AM&background=1a365d&color=ffffff&size=50" type="image/x-icon" />
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#1a365d">
 </head>
 <body>
 
@@ -711,6 +713,12 @@
     }
   }
 </script>
-
+ <script>
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('/AntonioManuel/service-worker.js');
+    });
+  }
+</script>
 </body>
 </html>
