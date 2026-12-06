@@ -1,5 +1,47 @@
 document.addEventListener('DOMContentLoaded', function() {
- 
+    
+    let deferredPrompt;
+    const banner = document.getElementById('banner-instalar');
+    const btnInstalar = document.getElementById('btn-banner-instalar');
+    const btnFechar = document.getElementById('btn-fechar-banner');
+
+    // 1. Quando o Chrome diz que pode instalar, mostramos o banner
+    window.addEventListener('beforeinstallprompt', (e) => {
+        e.preventDefault();
+        deferredPrompt = e;
+        
+        // Desliza o banner para baixo após 1 segundo
+        setTimeout(() => {
+            if(banner) banner.classList.add('ativo');
+        }, 1000);
+
+        // Fecha sozinho após 30 segundos (30000 ms)
+        setTimeout(() => {
+            if (banner && banner.classList.contains('ativo')) {
+                banner.classList.remove('ativo'); // Desliza para cima
+            }
+        }, 30000); 
+    });
+
+    // 2. Se clicar em Instalar
+    if (btnInstalar) {
+        btnInstalar.addEventListener('click', async () => {
+            if (deferredPrompt) {
+                deferredPrompt.prompt(); // Abre a janela do Chrome
+                const { outcome } = await deferredPrompt.userChoice;
+                deferredPrompt = null;
+                banner.classList.remove('ativo'); // Esconde
+            }
+        });
+    }
+
+    // 3. Se clicar no X
+    if (btnFechar) {
+        btnFechar.addEventListener('click', () => {
+            banner.classList.remove('ativo'); // Desliza para cima
+        });
+    }
+
 window.mostrarBarra = function(estado, mensagem) {
     const barra = document.getElementById('barra-progresso');
     const texto = document.getElementById('barra-texto');
