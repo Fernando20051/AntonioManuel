@@ -12,6 +12,9 @@
 <body>
 
   <header class="header">
+<button id="btn-instalar-app" style="display: none; background: var(--dourado); color: var(--azul-escuro); border: none; padding: 8px 15px; border-radius: 6px; font-weight: bold; cursor: pointer;">
+    Instalar App AM-Serviços
+</button>
     <div class="container header-inner">
       <a href="#" class="logo">
         <img src="img/logo-am.png" alt="AM" class="logo-img" onerror="this.src='https://ui-avatars.com/api/?name=AM&background=1a365d&color=ffffff&size=50'">
@@ -710,13 +713,8 @@
     window.location.href = "painel.html";
     } else {
       window.location.href = "login.html";
-    }
   }
 </script>
-  <!-- 1. O Botão de Instalar
-  <button id="installBtn" style="display:none; position:fixed; bottom:80px; left:50%; transform:translateX(-50%); z-index:99999; background:#1a365d; color:#d4af37; padding:15px 30px; border: 2px solid #d4af37; border-radius: 50px; font-weight:bold; font-size: 1.1rem; box-shadow: 0 4px 15px rgba(0,0,0,0.3); cursor: pointer;">
-    Instalar App AM
-  </button>-->
 
   <!-- 3. Script do Service Worker (que já fizemos)-->
   <script>
@@ -731,22 +729,29 @@
 
 <script>
     let deferredPrompt;
+    const btnInstalar = document.getElementById('btn-instalar-app');
 
-    // 1. Apanha o evento do Chrome
     window.addEventListener('beforeinstallprompt', (e) => {
-        // Impede o Chrome de mostrar a barra automática (para não duplicar)
         e.preventDefault();
-        // Guarda o evento
         deferredPrompt = e;
-        
-        console.log("O Chrome está pronto para instalar a App!");
+        if(btnInstalar) btnInstalar.style.display = 'block'; // O botão só aparece se o Chrome permitir
     });
 
-    // 2. Quando a App for instalada, limpamos o evento
-    window.addEventListener('appinstalled', () => {
-        console.log('App instalada com sucesso!');
-        deferredPrompt = null;
-    });
+ if (btnInstalar) {
+   btnInstalar.addEventListener('click', async () => {
+  if (deferredPrompt) {
+    deferredPrompt.prompt();
+   const { outcome } = await deferredPrompt.userChoice;
+    if (outcome === 'accepted') {
+ console.log('App instalada!');
+}
+ deferredPrompt = null;
+ btnInstalar.style.display = 'none';
+ } else {
+    alert("Usa os 3 pontinhos do Chrome e escolhe 'Adicionar ao ecrã inicial'.");
+      }
+   });
+ }
 </script>
 
 </body>
